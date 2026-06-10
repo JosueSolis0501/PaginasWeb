@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torneo COD - Llave</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f4f9;
+            color: #333;
+            padding: 20px;
+        }
+
+        /* Contenedor Principal (Encabezado superior) */
+        .header-container {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .title-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .badge {
+            background-color: #5c6bc0;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Pestañas de Navegación */
+        .tabs {
+            display: flex;
+            gap: 30px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tab {
+            padding-bottom: 10px;
+            font-weight: 600;
+            color: #94a3b8;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .tab.active {
+            color: #4f46e5;
+            border-bottom: 3px solid #4f46e5;
+            margin-bottom: -2px;
+        }
+
+        /* Contenedor del Bracket / Llaves */
+        .bracket-container {
+            background-color: #ffffff;
+            margin-top: 15px;
+            padding: 40px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 0px; /* Manejado por los conectores */
+            overflow-x: auto;
+        }
+
+        /* Columnas de Rondas */
+        .round {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 240px;
+        }
+
+        .round-title {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        /* Estructura de Enfrentamientos */
+        .matchup {
+            display: flex;
+            flex-direction: column;
+            margin: 15px 0;
+        }
+
+        .participant {
+            background-color: #eef2f6;
+            padding: 12px 15px;
+            font-size: 14px;
+            color: #334155;
+            font-weight: 500;
+            border-radius: 4px;
+        }
+
+        .participant:first-child {
+            margin-bottom: 2px;
+        }
+
+        .participant.placeholder {
+            color: #94a3b8;
+            font-style: italic;
+        }
+        .participant.selected {
+            background-color: #c7d2fe;
+            border: 2px solid #4f46e5;
+            color: #1e293b;
+        }
+
+        /* --- CONECTORES (Líneas de la llave) --- */
+        .connectors {
+            display: flex;
+            align-items: center;
+            width: 50px;
+        }
+
+        .line {
+            border: 2px solid #94a3b8;
+            border-left: none;
+            height: 104px; /* Ajusta la altura para conectar los dos bloques de la R1 */
+            width: 25px;
+            border-radius: 0 4px 4px 0;
+            position: relative;
+        }
+
+        /* Línea horizontal que sale hacia la Ronda 2 */
+        .line::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: -25px;
+            border-top: 2px solid #94a3b8;
+            width: 25px;
+            transform: translateY(-50%);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <div class="title-area">
+            <div class="title">COD</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <select id="tournament-select" style="padding:6px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;font-weight:600;">
+                    <option value="cod">COD</option>
+                    <option value="t2">Torneo 2</option>
+                    <option value="add">+ Agregar torneo...</option>
+                </select>
+                <button id="rename-tournament" style="padding:6px 10px;border-radius:6px;border:none;background:#4f46e5;color:#fff;cursor:pointer;font-weight:600;">Renombrar</button>
+                <button id="add-participants" style="padding:6px 10px;border-radius:6px;border:none;background:#10b981;color:#fff;cursor:pointer;font-weight:600;">Participantes</button>
+            </div>
+            <div class="badge">🛠 Fase de Configuración</div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active">Cuadro</div>
+            <div class="tab">Partidos</div>
+            <div class="tab">Participantes</div>
+        </div>
+    </div>
+
+    <div class="bracket-container">
+        
+        <div class="round">
+            <div class="round-title">Ronda 1</div>
+            
+            <div class="matchup">
+                <div class="participant" data-match="m1" data-pos="0">Participante 1</div>
+                <div class="participant" data-match="m1" data-pos="1">Participante 4</div>
+            </div>
+
+            <div class="matchup">
+                <div class="participant" data-match="m2" data-pos="0">Participante 2</div>
+                <div class="participant" data-match="m2" data-pos="1">Participante 3</div>
+            </div>
+        </div>
+
+        <div class="connectors">
+            <div class="line"></div>
+        </div>
+
+        <div class="round">
+            <div class="round-title">Ronda 2</div>
+            
+            <div class="matchup">
+                <div class="participant placeholder" data-target="m1w">Ganador del Partido 1.1</div>
+                <div class="participant placeholder" data-target="m2w">Ganador del Partido 1.2</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Panel lateral para gestionar participantes (oculto hasta abrir desde el botón) -->
+    <div id="participants-panel" style="display:none;width:320px;margin-left:20px;background:#fff;padding:20px;border-radius:8px;box-shadow:0 4px 6px rgba(0,0,0,0.04);">
+        <h3 style="margin-bottom:10px;color:#1f2937;font-size:18px;">Participantes</h3>
+        <textarea id="participants-input" placeholder="Ingrese un participante por línea o separados por comas" style="width:100%;height:140px;padding:10px;border:1px solid #e2e8f0;border-radius:6px;font-size:14px;"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+            <button id="update-participants" style="flex:1;padding:8px;border-radius:6px;border:none;background:#3b82f6;color:#fff;cursor:pointer;font-weight:600;">Actualizar participantes</button>
+            <button id="clear-participants" style="padding:8px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;color:#374151;cursor:pointer;">Limpiar</button>
+        </div>
+        <div style="margin-top:14px;color:#64748b;font-size:13px;">Lista actual:</div>
+        <ul id="participants-list" style="margin-top:8px;list-style:none;max-height:180px;overflow:auto;padding-left:0;"></ul>
+    </div>
+
+    <script>
+        // Tournament select: add new tournament and rename
+        var select = document.getElementById('tournament-select');
+        var title = document.querySelector('.title');
+        var renameBtn = document.getElementById('rename-tournament');
+        var addParticipantsBtn = document.getElementById('add-participants');
+        
+        // Store separate HTML state per tournament
+        var tournamentState = {};
+        var bracketContainer = document.querySelector('.bracket-container');
+        // initialize default tournament state from current DOM
+        tournamentState[select.value] = bracketContainer.innerHTML;
+
+        function shuffleArray(array) {
+            for (var i = array.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = array[i];
+                array[i] = array[j];
+                array[j] = temp;
+            }
+            return array;
+        }
+
+        function nextPowerOfTwo(number) {
+            return Math.pow(2, Math.ceil(Math.log2(Math.max(1, number))));
+        }
+
+        function createParticipantHtml(name, matchId, pos) {
+            if (name === 'BYE') {
+                return '<div class="participant placeholder">BYE</div>';
+            }
+            return '<div class="participant" data-match="' + matchId + '" data-pos="' + pos + '">' + name + '</div>';
+        }
+
+        function createPlaceholderHtml(prevMatchId, matchId, round, labelIndex) {
+            return '<div class="participant placeholder" data-match="' + matchId + '" data-target="' + prevMatchId + 'w">Ganador del Partido ' + (round - 1) + '.' + labelIndex + '</div>';
+        }
+
+        function buildBracketHtml(participants) {
+            if (!participants || !participants.length) return '';
+            var players = shuffleArray(participants.slice());
+            var size = nextPowerOfTwo(players.length);
+            while (players.length < size) {
+                players.push('BYE');
+            }
+
+            var html = '';
+            var matchIdCounter = 1;
+            var previousRoundIds = [];
+            var roundCount = Math.log2(size);
+
+            for (var round = 1; round <= roundCount; round++) {
+                html += '<div class="round">';
+                html += '<div class="round-title">Ronda ' + round + '</div>';
+
+                if (round === 1) {
+                    for (var i = 0; i < players.length; i += 2) {
+                        var id = 'm' + matchIdCounter++;
+                        html += '<div class="matchup">';
+                        html += createParticipantHtml(players[i], id, 0);
+                        html += createParticipantHtml(players[i + 1], id, 1);
+                        html += '</div>';
+                        previousRoundIds.push(id);
+                    }
+                } else {
+                    var currentRoundIds = [];
+                    for (var i = 0; i < previousRoundIds.length; i += 2) {
+                        var id = 'm' + matchIdCounter++;
+                        currentRoundIds.push(id);
+                        html += '<div class="matchup">';
+                        html += createPlaceholderHtml(previousRoundIds[i], id, round, i + 1);
+                        html += createPlaceholderHtml(previousRoundIds[i + 1], id, round, i + 2);
+                        html += '</div>';
+                    }
+                    previousRoundIds = currentRoundIds;
+                }
+
+                html += '</div>';
+                if (round < roundCount) {
+                    html += '<div class="connectors"><div class="line"></div></div>';
+                }
+            }
+
+            return html;
+        }
+
+        function parseParticipantNames(input) {
+            return input.split(/[,\n\r]+/).map(function(name) {
+                return name.trim();
+            }).filter(Boolean);
+        }
+
+        function setBracketParticipants(participants) {
+            if (!participants.length) return;
+            bracketContainer.innerHTML = buildBracketHtml(participants);
+            initHandlers();
+            saveCurrentTournament();
+        }
+
+        // Toggle participants panel and load current participants into it
+        var participantsPanel = document.getElementById('participants-panel');
+        var participantsInput = document.getElementById('participants-input');
+        var participantsList = document.getElementById('participants-list');
+        var updateBtn = document.getElementById('update-participants');
+        var clearBtn = document.getElementById('clear-participants');
+        // create shuffle button to randomize participants order
+        var shuffleBtn = document.createElement('button');
+        shuffleBtn.id = 'shuffle-participants';
+        shuffleBtn.textContent = 'Aleatorizar participantes';
+        shuffleBtn.style.marginLeft = '8px';
+        // append next to clear button if it exists, otherwise to panel
+        if (clearBtn && clearBtn.parentNode) {
+            clearBtn.parentNode.insertBefore(shuffleBtn, clearBtn.nextSibling);
+        } else if (participantsPanel) {
+            participantsPanel.appendChild(shuffleBtn);
+        }
+
+        // create reset tournament button
+        var resetBtn = document.createElement('button');
+        resetBtn.id = 'reset-tournament';
+        resetBtn.textContent = 'Reiniciar torneo';
+        resetBtn.style.marginLeft = '8px';
+        if (shuffleBtn && shuffleBtn.parentNode) {
+            shuffleBtn.parentNode.insertBefore(resetBtn, shuffleBtn.nextSibling);
+        } else if (participantsPanel) {
+            participantsPanel.appendChild(resetBtn);
+        }
+
+        resetBtn.addEventListener('click', function(){
+            if (!confirm('¿Deseas reiniciar el torneo? Esto eliminará los participantes y el cuadro.')) return;
+            try { localStorage.removeItem('tournament'); localStorage.removeItem('participants'); } catch(e){}
+            if (typeof bracketContainer !== 'undefined' && bracketContainer) bracketContainer.innerHTML = '';
+            if (participantsInput) participantsInput.value = '';
+            if (participantsList) participantsList.innerHTML = '';
+        });
+
+        shuffleBtn.addEventListener('click', function(){
+            var parts = parseParticipantNames(participantsInput.value);
+            if (!parts.length) return;
+            // Fisher-Yates shuffle
+            for (var i = parts.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var tmp = parts[i]; parts[i] = parts[j]; parts[j] = tmp;
+            }
+            participantsInput.value = parts.join('\n');
+            renderParticipantsList(parts);
+            // update bracket with new random order
+            setBracketParticipants(parts);
+        });
+
+        function loadParticipantsFromBracket(){
+            var names = [];
+            document.querySelectorAll('.participant').forEach(function(p){
+                if (p.classList.contains('placeholder')) return;
+                var t = p.textContent.trim();
+                if (t && names.indexOf(t) === -1) names.push(t);
+            });
+            participantsInput.value = names.join('\n');
+            renderParticipantsList(names);
+        }
+
+        function renderParticipantsList(names){
+            participantsList.innerHTML = '';
+            names.forEach(function(n){
+                var li = document.createElement('li'); li.textContent = n; li.style.padding = '6px 0'; participantsList.appendChild(li);
+            });
+        }
+
+        addParticipantsBtn.addEventListener('click', function(){
+            if (participantsPanel.style.display === 'none'){
+                participantsPanel.style.display = 'block';
+                loadParticipantsFromBracket();
+            } else {
+                participantsPanel.style.display = 'none';
+            }
+        });
+
+        updateBtn.addEventListener('click', function(){
+            var parts = parseParticipantNames(participantsInput.value);
+            if (!parts.length) return alert('No hay participantes válidos.');
+            setBracketParticipants(parts);
+            renderParticipantsList(parts);
+        });
+
+        clearBtn.addEventListener('click', function(){
+            participantsInput.value = '';
+            participantsList.innerHTML = '';
+        });
+
+        function saveCurrentTournament(){
+            var key = select.value;
+            if (key && key !== 'add') tournamentState[key] = bracketContainer.innerHTML;
+        }
+
+        function loadTournament(key){
+            if (!key || key === 'add') return;
+            bracketContainer.innerHTML = tournamentState[key] || tournamentState[Object.keys(tournamentState)[0]] || '';
+            initHandlers();
+        }
+
+        select.addEventListener('change', function(){
+            if (select.value === 'add'){
+                var name = prompt('Nombre del nuevo torneo:');
+                if (!name) { select.value = select.options[0].value; return; }
+                var opt = document.createElement('option');
+                // create a safe value
+                var val = name.toLowerCase().replace(/[^a-z0-9]+/g,'_');
+                opt.value = val;
+                opt.textContent = name;
+                // insert before the "add" option
+                select.insertBefore(opt, select.querySelector('option[value=add]'));
+                // initialize state for new tournament from template
+                tournamentState[val] = tournamentState[select.options[0].value] || bracketContainer.innerHTML;
+                select.value = val;
+                title.textContent = name;
+                loadTournament(val);
+            } else {
+                // save previous and load selected
+                title.textContent = select.options[select.selectedIndex].text;
+                loadTournament(select.value);
+            }
+        });
+
+        renameBtn.addEventListener('click', function(){
+            var idx = select.selectedIndex;
+            if (idx < 0) return;
+            var current = select.options[idx];
+            if (current.value === 'add') { alert('Seleccione un torneo válido para renombrar.'); return; }
+            var newName = prompt('Ingrese el nuevo nombre del torneo:', current.textContent);
+            if (!newName) return;
+            current.textContent = newName;
+            // update title
+            title.textContent = newName;
+        });
+        // Handlers are initialized/re-initialized per tournament DOM
+        function initHandlers(){
+            // ensure victory animation styles exist
+            if (!document.getElementById('victory-styles')) {
+                var s = document.createElement('style'); s.id = 'victory-styles';
+                s.textContent = '\n.participant.winner{animation: victory-pulse 1s ease-in-out infinite; box-shadow: 0 0 18px rgba(255,215,0,0.95); border: 2px solid gold;}\n@keyframes victory-pulse{0%{transform:scale(1)}50%{transform:scale(1.06) rotate(-1deg)}100%{transform:scale(1)}}\n';
+                document.head.appendChild(s);
+            }
+            // click to select winner and propagate
+            document.querySelectorAll('.participant').forEach(function(p){
+                p.addEventListener('click', function(){
+                    if (p.classList.contains('placeholder')) return;
+                    var matchup = p.parentElement;
+                    Array.from(matchup.querySelectorAll('.participant')).forEach(function(pp){ pp.classList.remove('selected'); });
+                    p.classList.add('selected');
+
+                    var matchId = p.getAttribute('data-match');
+                    if (!matchId) return;
+                    var name = p.textContent;
+
+                    var targetAttr = matchId + 'w';
+                    var target = document.querySelector('[data-target="'+targetAttr+'"]');
+                    if (target) {
+                        target.classList.remove('placeholder');
+                        target.textContent = name;
+                        // If this target is in the final round (only 1 matchup), mark as winner
+                        try {
+                            var targetRound = target.closest('.round');
+                            if (targetRound && targetRound.querySelectorAll('.matchup').length === 1) {
+                                document.querySelectorAll('.participant.winner').forEach(function(el){ el.classList.remove('winner'); });
+                                target.classList.add('winner');
+                                // also mark the clicked participant as winner for clear feedback
+                                p.classList.add('winner');
+                            }
+                        } catch(e){}
+                    }
+                    saveCurrentTournament();
+
+                    // Victory animation: mark winner only if in final match (only one matchup in last round)
+                    try {
+                        var myMatchId = p.getAttribute('data-match');
+                        if (!myMatchId) return;
+                        var matchup = p.parentElement;
+                        if (!matchup || !matchup.classList.contains('matchup')) return;
+                        var round = matchup.closest('.round');
+                        if (!round) return;
+                        // check if this is the last round by counting matchups in it
+                        var matchupsInRound = round.querySelectorAll('.matchup').length;
+                        // clear previous winner class
+                        document.querySelectorAll('.participant.winner').forEach(function(el){ el.classList.remove('winner'); });
+                        // only mark winner if this round has exactly 1 matchup (final)
+                        if (matchupsInRound === 1) p.classList.add('winner');
+                    } catch(e){}
+                });
+            });
+        }
+
+        document.addEventListener('dblclick', function(e){
+            var p = e.target.closest('.participant');
+            if (!p) return;
+            var newName = prompt('Ingrese el nuevo nombre:', p.textContent);
+            if (!newName) return;
+            p.textContent = newName;
+            p.classList.remove('placeholder');
+            saveCurrentTournament();
+        });
+
+        // init for initial load
+        initHandlers();
+    </script>
+
+</body>
+</html>
